@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Portal de Documentos · Regulator.IA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%232B5A14'/%3E%3Cstop offset='1' stop-color='%235AAD2D'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial' font-weight='700' font-size='38' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── Configuración visual: Guía de Marca Regulator.IA v1.0, versión clara ── */
+:root{
+  --pine:#2B5A14; --moss:#5AAD2D; --sprout:#7BC950; --ink:#0F1A0A; --stem:#5A6B52;
+  --paper:#FFFFFF; --mist:#F8FAF6; --surface-2:#F1F6ED; --surface-3:#E9F0E3; --border:#C3D2B6; --border-soft:#DCE6D3;
+  --text-muted:#3F4C38; --danger:#B91C1C; --danger-bg:#FEF2F2;
+  --grad:linear-gradient(90deg,#2B5A14 0%,#5AAD2D 100%);
+  --shadow-md:0 1px 2px rgba(15,26,10,.05),0 10px 28px rgba(15,26,10,.06);
+  --shadow-lg:0 2px 4px rgba(15,26,10,.06),0 20px 44px rgba(15,26,10,.10);
+  --shadow-accent:0 6px 20px rgba(43,90,20,.24);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink); background:var(--mist); -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; min-height:100vh;
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, rgba(90,173,45,.10), transparent 60%),
+    radial-gradient(700px 380px at -10% 110%, rgba(43,90,20,.07), transparent 60%);
+}
+a{color:var(--pine)}
+button,input,textarea{font:inherit;color:inherit}
+
+/* Header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 32px;max-width:1120px;width:100%;margin:0 auto}
+.brand{font-weight:800;font-size:26px;letter-spacing:-.6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-decoration:none;line-height:1}
+.secure-pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text-muted);background:var(--paper);border:1px solid var(--border-soft);padding:7px 13px;border-radius:999px;box-shadow:0 1px 2px rgba(15,26,10,.04)}
+.secure-pill svg{color:var(--moss)}
+
+/* Layout */
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:28px 16px 48px}
+.card{width:100%;max-width:640px;background:var(--paper);border:1px solid var(--border-soft);border-radius:18px;box-shadow:var(--shadow-lg);overflow:hidden}
+.card.narrow{max-width:440px;margin-top:6vh}
+.card-band{height:4px;background:var(--grad)}
+.card-body{padding:36px 36px 32px}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--moss);margin-bottom:10px}
+h1{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.4px;color:var(--ink)}
+.lead{margin-top:10px;font-size:15px;line-height:1.6;color:var(--text-muted)}
+.icon-badge{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--surface-2);color:var(--pine);margin-bottom:20px;border:1px solid var(--border-soft)}
+
+/* Form */
+.field{margin-top:18px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:7px}
+.field label .opt{font-weight:400;color:var(--stem)}
+.input{width:100%;height:46px;padding:0 14px;border:1px solid var(--border);border-radius:10px;background:var(--paper);font-size:15px;transition:border-color .15s,box-shadow .15s;outline:none}
+textarea.input{height:auto;min-height:78px;padding:12px 14px;resize:vertical;line-height:1.5}
+.input:focus{border-color:var(--moss);box-shadow:0 0 0 4px rgba(90,173,45,.15)}
+.input.err{border-color:var(--danger);box-shadow:0 0 0 4px rgba(185,28,28,.08)}
+.pw-wrap{position:relative}
+.pw-wrap .input{padding-right:46px}
+.pw-toggle{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:var(--stem);display:grid;place-items:center}
+.pw-toggle:hover{background:var(--surface-2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.msg{margin-top:14px;font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:10px;display:none}
+.msg.show{display:block}
+.msg.error{background:var(--danger-bg);color:var(--danger);border:1px solid #FBD5D5}
+.msg.info{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border-soft)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border-radius:11px;border:0;font-weight:600;font-size:15px;cursor:pointer;transition:transform .08s,box-shadow .15s,opacity .15s,background .15s}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:var(--shadow-accent);width:100%;margin-top:24px}
+.btn-primary:hover{box-shadow:0 8px 26px rgba(43,90,20,.32)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--pine);border:1px solid var(--border);height:40px;font-size:14px;padding:0 14px}
+.btn-ghost:hover{background:var(--surface-2)}
+.spinner{width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Header row inside upload card */
+.head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.logout{font-size:13px;color:var(--stem);background:none;border:0;cursor:pointer;padding:4px 2px;white-space:nowrap}
+.logout:hover{color:var(--pine);text-decoration:underline}
+.divider{height:1px;background:var(--border-soft);margin:26px 0 6px}
+.section-title{font-size:13px;font-weight:600;color:var(--ink);margin-top:20px}
+
+/* Dropzone */
+.drop{margin-top:10px;border:1.5px dashed var(--border);border-radius:14px;background:var(--mist);padding:30px 20px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--moss);background:#F2F8EE}
+.drop .d-icon{width:48px;height:48px;border-radius:12px;background:var(--paper);display:grid;place-items:center;margin:0 auto 12px;color:var(--moss);border:1px solid var(--border-soft);box-shadow:0 1px 2px rgba(15,26,10,.04)}
+.drop strong{display:block;font-size:15px;font-weight:600}
+.drop span{display:block;margin-top:4px;font-size:13px;color:var(--stem)}
+.drop .linkish{color:var(--pine);text-decoration:underline;text-underline-offset:2px}
+
+/* File list */
+.files{list-style:none;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.file{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--border-soft);border-radius:12px;background:var(--paper)}
+.f-ico{width:38px;height:38px;border-radius:9px;background:#FDECEC;color:#B42318;display:grid;place-items:center;font-size:10px;font-weight:800;letter-spacing:.03em}
+.f-main{min-width:0}
+.f-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f-meta{font-size:12.5px;color:var(--stem);margin-top:2px}
+.f-meta.err{color:var(--danger)}
+.bar{height:5px;border-radius:99px;background:var(--surface-3);margin-top:7px;overflow:hidden;display:none}
+.bar.show{display:block}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .25s}
+.f-act{display:flex;align-items:center}
+.x{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--stem);cursor:pointer;display:grid;place-items:center}
+.x:hover{background:var(--surface-2);color:var(--danger)}
+.ok-dot{width:26px;height:26px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center}
+.err-dot{width:26px;height:26px;border-radius:50%;background:var(--danger);color:#fff;display:grid;place-items:center}
+.summary{display:flex;justify-content:space-between;font-size:12.5px;color:var(--stem);margin-top:10px}
+
+/* Success */
+.success{text-align:center;padding:12px 0 4px}
+.success .big-ok{width:72px;height:72px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;margin:0 auto 20px;box-shadow:var(--shadow-accent)}
+.receipt{margin:22px 0 4px;text-align:left;border:1px solid var(--border-soft);border-radius:12px;background:var(--mist);padding:14px 16px;font-size:13.5px}
+.receipt li{list-style:none;display:flex;gap:8px;align-items:center;padding:5px 0;color:var(--text-muted)}
+.receipt li svg{color:var(--moss);flex:none}
+.receipt li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ref{margin-top:12px;font-size:12.5px;color:var(--stem)}
+
+/* Footer */
+footer{padding:22px 16px 30px;text-align:center;font-size:12.5px;color:var(--stem);line-height:1.7}
+footer .trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-bottom:6px}
+footer .trust span{display:inline-flex;align-items:center;gap:6px}
+footer .trust svg{color:var(--moss)}
+
+.demo-banner{display:none;background:#FFF7E6;color:#8A5A00;border-bottom:1px solid #F5DDAE;text-align:center;font-size:12.5px;padding:7px 16px}
+.demo-banner.show{display:block}
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:600px){
+  .top{padding:16px}
+  .brand{font-size:22px}
+  .secure-pill .txt-long{display:none}
+  main{padding:12px 16px 36px}
+  .card.narrow{margin-top:2vh}
+  .card-body{padding:26px 20px 24px}
+  h1{font-size:22px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="demo-banner" id="demoBanner">Modo demostración: no se envía ningún archivo. Clave de prueba: <b>demo</b></div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Regulator.IA">Regulator.IA</a>
+  <span class="secure-pill">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <span>Portal seguro<span class="txt-long"> de documentos</span></span>
+  </span>
+</header>
+
+<main>
+  <!-- ── Paso 1: acceso ─────────────────────────────── -->
+  <section class="card narrow" id="viewLogin">
+    <div class="card-band"></div>
+    <div class="card-body">
+      <div class="icon-badge">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <p class="eyebrow">Acceso de clientes</p>
+      <h1>Ingresa a tu espacio de carga</h1>
+      <p class="lead">Usa la clave de acceso que te entregó tu ejecutivo de Regulator.IA.</p>
+      <form id="loginForm" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="pw">Clave de acceso</label>
+          <div class="pw-wrap">
+            <input class="input" id="pw" type="password" autocomplete="current-password" required>
+            <button type="button" class="pw-toggle" id="pwToggle" aria-label="Mostrar clave">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="msg error" id="loginMsg" role="alert"></div>
+        <button class="btn btn-primary" id="loginBtn" type="submit">
+          <span>Ingresar</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── Paso 2: carga ──────────────────────────────── -->
+  <section class="card hidden" id="viewUpload">
+    <div class="card-band"></div>
+    <div class="card-body">
+      <div class="head-row">
+        <div>
+          <p class="eyebrow" id="upEyebrow">Carga de documentos</p>
+          <h1 id="upTitle">Carga de etiquetas</h1>
+        </div>
+        <button class="logout" id="logoutBtn" type="button">Salir</button>
+      </div>
+      <p class="lead" id="upLead">Sube las etiquetas en formato PDF. Nuestro equipo regulatorio las recibirá de inmediato para su revisión.</p>
+
+      <form id="uploadForm" novalidate>
+        <div class="grid2">
+          <div class="field">
+            <label for="sender">Nombre</label>
+            <input class="input" id="sender" type="text" autocomplete="name" maxlength="80" required>
+          </div>
+          <div class="field">
+            <label for="company">Empresa</label>
+            <input class="input" id="company" type="text" autocomplete="organization" maxlength="80" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="note">Comentario <span class="opt">(opcional)</span></label>
+          <textarea class="input" id="note" maxlength="600" placeholder="Ej.: productos, número de registro o instrucciones para la revisión"></textarea>
+        </div>
+
+        <p class="section-title">Archivos PDF</p>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos PDF">
+          <div class="d-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          </div>
+          <strong>Arrastra tus archivos aquí</strong>
+          <span>o <span class="linkish" style="display:inline;margin:0;font-size:inherit">selecciónalos desde tu equipo</span></span>
+          <span id="limitTxt">Solo PDF · hasta 300 MB por archivo</span>
+          <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple class="sr-only" tabindex="-1">
+        </div>
+
+        <ul class="files" id="fileList"></ul>
+        <div class="summary hidden" id="summary"><span id="sumCount"></span><span id="sumSize"></span></div>
+
+        <div class="msg error" id="upMsg" role="alert"></div>
+        <button class="btn btn-primary" id="sendBtn" type="submit" disabled>
+          <span id="sendTxt">Enviar documentos</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── Paso 3: confirmación ───────────────────────── -->
+  <section class="card narrow hidden" id="viewDone">
+    <div class="card-band"></div>
+    <div class="card-body success">
+      <div class="big-ok">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+      </div>
+      <h1>Documentos recibidos</h1>
+      <p class="lead" id="doneLead">Gracias. Nuestro equipo ya tiene tus archivos.</p>
+      <ul class="receipt" id="receipt"></ul>
+      <p class="ref" id="doneRef"></p>
+      <button class="btn btn-primary" id="moreBtn" type="button">Cargar más documentos</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="trust">
+    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Conexión cifrada</span>
+    <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Tratamiento confidencial</span>
+  </div>
+  © <span id="yr"></span> Regulator.IA · Grupo Regulatorio
+</footer>
+
+<script>
+/* ════════════════════════════════════════════════════════════════
+   CONFIGURACIÓN — lo único que hay que editar
+   endpoint: URL de la aplicación web de Apps Script (termina en /exec).
+             Si se deja vacío, el portal funciona en modo demostración.
+   ════════════════════════════════════════════════════════════════ */
+const CONFIG = {
+  endpoint: '',
+  title: 'Carga de etiquetas',
+  maxFileMB: 300,
+  chunkBytes: 8 * 1024 * 1024   // múltiplo de 256 KB (requisito de la carga reanudable)
+};
+
+const DEMO = !CONFIG.endpoint || new URLSearchParams(location.search).has('demo');
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { sessionStorage.removeItem(k); } catch(e){} }
+};
+let password = null;
+let items = [];      // {id, file, status:'ready'|'uploading'|'done'|'error', progress, error}
+let busy = false;
+
+$('yr').textContent = new Date().getFullYear();
+$('upTitle').textContent = CONFIG.title;
+$('limitTxt').textContent = `Solo PDF · hasta ${CONFIG.maxFileMB} MB por archivo`;
+if (DEMO) $('demoBanner').classList.add('show');
+
+/* ── API ─────────────────────────────────────────── */
+async function api(action, payload = {}) {
+  if (DEMO) return demoApi(action, payload);
+  const res = await fetch(CONFIG.endpoint, {
+    method: 'POST',
+    // text/plain evita el preflight CORS; el servidor lo interpreta como JSON
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, password, ...payload })
+  });
+  if (!res.ok) throw new Error('network');
+  const data = await res.json();
+  if (!data.ok) { const e = new Error(data.error || 'server'); e.code = data.error; throw e; }
+  return data;
+}
+async function demoApi(action, p) {
+  await new Promise(r => setTimeout(r, action === 'chunk' ? 350 : 600));
+  if (password !== 'demo') { const e = new Error('auth'); e.code = 'auth'; throw e; }
+  if (action === 'login')  return { ok: true };
+  if (action === 'start')  return { ok: true, uploadId: 'demo-' + Math.random().toString(36).slice(2) };
+  if (action === 'chunk')  return { ok: true, done: p.offset + p.length >= p.size };
+  if (action === 'finish') return { ok: true, ref: 'RG-' + Date.now().toString(36).toUpperCase() };
+}
+
+function errorText(code) {
+  return ({
+    auth: 'La clave de acceso no es válida. Revísala e inténtalo de nuevo.',
+    locked: 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentar.',
+    not_pdf: 'El archivo no es un PDF válido.',
+    too_large: `El archivo supera el máximo de ${CONFIG.maxFileMB} MB.`,
+    expired: 'La sesión de carga expiró. Vuelve a enviar el archivo.',
+    network: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
+  })[code] || 'Ocurrió un problema al procesar la solicitud. Inténtalo nuevamente.';
+}
+function showMsg(el, text){ el.textContent = text; el.classList.add('show'); }
+function hideMsg(el){ el.textContent = ''; el.classList.remove('show'); }
+function show(view){
+  ['viewLogin','viewUpload','viewDone'].forEach(v => $(v).classList.toggle('hidden', v !== view));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ── Acceso ──────────────────────────────────────── */
+$('pwToggle').onclick = () => {
+  const i = $('pw'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus();
+};
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const pw = $('pw').value.trim();
+  hideMsg($('loginMsg')); $('pw').classList.remove('err');
+  if (!pw) { $('pw').classList.add('err'); showMsg($('loginMsg'), 'Ingresa tu clave de acceso.'); return; }
+  const btn = $('loginBtn'); const html = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span><span>Verificando…</span>';
+  password = pw;
+  try {
+    await api('login');
+    store.set('rgia_k', pw);
+    show('viewUpload');
+    restoreContact();
+  } catch (err) {
+    password = null;
+    $('pw').classList.add('err');
+    showMsg($('loginMsg'), errorText(err.code || (err.message === 'Failed to fetch' ? 'network' : err.message)));
+  } finally { btn.disabled = false; btn.innerHTML = html; }
+};
+$('logoutBtn').onclick = () => {
+  if (busy && !confirm('Hay una carga en curso. ¿Salir de todos modos?')) return;
+  password = null; store.del('rgia_k'); items = []; renderList();
+  $('pw').value = ''; show('viewLogin');
+};
+
+/* ── Selección de archivos ───────────────────────── */
+const drop = $('drop'), input = $('fileInput');
+drop.onclick = () => !busy && input.click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); drop.click(); } };
+input.onchange = () => { addFiles(input.files); input.value = ''; };
+['dragenter','dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); if (!busy) drop.classList.add('over'); }));
+['dragleave','drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (!busy) addFiles(e.dataTransfer.files); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+function addFiles(list) {
+  hideMsg($('upMsg'));
+  const rejected = [];
+  for (const f of list) {
+    const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+    if (!isPdf) { rejected.push(`${f.name} (no es PDF)`); continue; }
+    if (f.size > CONFIG.maxFileMB * 1024 * 1024) { rejected.push(`${f.name} (supera ${CONFIG.maxFileMB} MB)`); continue; }
+    if (f.size === 0) { rejected.push(`${f.name} (está vacío)`); continue; }
+    if (items.some(it => it.file.name === f.name && it.file.size === f.size && it.status !== 'done')) continue;
+    items.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), file: f, status: 'ready', progress: 0 });
+  }
+  if (rejected.length) showMsg($('upMsg'), 'No se agregaron: ' + rejected.join(', ') + '.');
+  renderList();
+}
+
+function fmtSize(b){ return b < 1024*1024 ? (b/1024).toFixed(0) + ' KB' : (b/1024/1024).toFixed(1).replace('.', ',') + ' MB'; }
+function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderList() {
+  const ul = $('fileList');
+  ul.innerHTML = items.map(it => {
+    let meta = fmtSize(it.file.size), metaCls = '', act = '';
+    if (it.status === 'ready' && !busy) act = `<button type="button" class="x" data-rm="${it.id}" aria-label="Quitar ${esc(it.file.name)}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+    if (it.status === 'uploading') meta += ` · Subiendo ${Math.round(it.progress*100)} %`;
+    if (it.status === 'done') { meta += ' · Recibido'; act = `<span class="ok-dot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span>`; }
+    if (it.status === 'error') { meta = esc(it.error || 'Error'); metaCls = ' err'; act = `<button type="button" class="x" data-rm="${it.id}" aria-label="Quitar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`; }
+    const showBar = it.status === 'uploading' || it.status === 'done';
+    return `<li class="file" data-id="${it.id}">
+      <div class="f-ico">PDF</div>
+      <div class="f-main">
+        <div class="f-name" title="${esc(it.file.name)}">${esc(it.file.name)}</div>
+        <div class="f-meta${metaCls}">${meta}</div>
+        <div class="bar${showBar ? ' show' : ''}"><i style="width:${Math.round(it.progress*100)}%"></i></div>
+      </div>
+      <div class="f-act">${act}</div>
+    </li>`;
+  }).join('');
+  ul.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { items = items.filter(i => i.id !== b.dataset.rm); renderList(); });
+
+  const pending = items.filter(i => i.status === 'ready' || i.status === 'error');
+  $('summary').classList.toggle('hidden', !items.length);
+  $('sumCount').textContent = `${items.length} archivo${items.length === 1 ? '' : 's'}`;
+  $('sumSize').textContent = fmtSize(items.reduce((a, i) => a + i.file.size, 0));
+  $('sendBtn').disabled = busy || !pending.length;
+}
+
+function updateItem(it) {
+  const li = document.querySelector(`.file[data-id="${it.id}"]`);
+  if (!li) return renderList();
+  li.querySelector('.bar').classList.add('show');
+  li.querySelector('.bar i').style.width = Math.round(it.progress*100) + '%';
+  li.querySelector('.f-meta').textContent = `${fmtSize(it.file.size)} · Subiendo ${Math.round(it.progress*100)} %`;
+}
+
+/* ── Envío ───────────────────────────────────────── */
+function restoreContact(){
+  $('sender').value = store.get('rgia_n') || $('sender').value;
+  $('company').value = store.get('rgia_c') || $('company').value;
+}
+function readChunkB64(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+async function withRetry(fn, tries = 3) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); }
+    catch (e) {
+      if (e.code || i >= tries - 1) throw e;           // errores de negocio no se reintentan
+      await new Promise(r => setTimeout(r, 1200 * (i + 1)));
+    }
+  }
+}
+async function uploadOne(it, meta) {
+  it.status = 'uploading'; it.progress = 0; it.error = null; renderList();
+  const f = it.file;
+  const { uploadId } = await withRetry(() => api('start', {
+    name: f.name, size: f.size, ...meta
+  }));
+  let offset = 0;
+  while (offset < f.size) {
+    const end = Math.min(offset + CONFIG.chunkBytes, f.size);
+    const data = await readChunkB64(f.slice(offset, end));
+    const o = offset;
+    await withRetry(() => api('chunk', { uploadId, offset: o, length: end - o, size: f.size, data }));
+    offset = end;
+    it.progress = offset / f.size; updateItem(it);
+  }
+  it.status = 'done'; it.progress = 1;
+}
+
+$('uploadForm').onsubmit = async e => {
+  e.preventDefault();
+  hideMsg($('upMsg'));
+  const sender = $('sender').value.trim(), company = $('company').value.trim(), note = $('note').value.trim();
+  let bad = false;
+  [['sender', sender], ['company', company]].forEach(([id, v]) => { $(id).classList.toggle('err', !v); if (!v) bad = true; });
+  if (bad) { showMsg($('upMsg'), 'Completa tu nombre y empresa para identificar el envío.'); return; }
+  store.set('rgia_n', sender); store.set('rgia_c', company);
+
+  const queue = items.filter(i => i.status === 'ready' || i.status === 'error');
+  if (!queue.length) return;
+  busy = true; renderList();
+  $('sendBtn').innerHTML = '<span class="spinner"></span><span>Enviando…</span>';
+  window.onbeforeunload = () => true;
+
+  const meta = { sender, company, note };
+  for (const it of queue) {
+    try { await uploadOne(it, meta); }
+    catch (err) {
+      it.status = 'error';
+      it.error = errorText(err.code || (err.message === 'Failed to fetch' ? 'network' : err.message));
+      if (err.code === 'auth') { busy = false; window.onbeforeunload = null; $('logoutBtn').click(); showMsg($('loginMsg'), errorText('auth')); return; }
+    }
+    renderList();
+  }
+
+  busy = false; window.onbeforeunload = null;
+  $('sendBtn').innerHTML = '<span id="sendTxt">Enviar documentos</span>';
+  const done = queue.filter(i => i.status === 'done');
+  const failed = queue.filter(i => i.status === 'error');
+  renderList();
+
+  if (done.length) {
+    let ref = '';
+    try { ref = (await api('finish', { sender, company, note, files: done.map(d => ({ name: d.file.name, size: d.file.size })) })).ref || ''; } catch (_) {}
+    if (!failed.length) return showDone(done, ref);
+  }
+  if (failed.length) showMsg($('upMsg'), `${failed.length} archivo${failed.length === 1 ? '' : 's'} no se pudo${failed.length === 1 ? '' : 'ieron'} enviar. Puedes reintentarlo con el botón «Enviar documentos».`);
+};
+
+function showDone(done, ref) {
+  $('doneLead').textContent = `Recibimos ${done.length} documento${done.length === 1 ? '' : 's'}. Nuestro equipo regulatorio te contactará si necesita información adicional.`;
+  $('receipt').innerHTML = done.map(d => `<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg><span>${esc(d.file.name)}</span></li>`).join('');
+  const now = new Date().toLocaleString('es-CL', { dateStyle: 'long', timeStyle: 'short' });
+  $('doneRef').textContent = (ref ? `Comprobante ${ref} · ` : '') + now;
+  show('viewDone');
+}
+$('moreBtn').onclick = () => { items = []; $('note').value = ''; renderList(); show('viewUpload'); };
+
+/* ── Sesión recordada en esta pestaña ────────────── */
+(async () => {
+  const saved = store.get('rgia_k');
+  if (!saved) return;
+  password = saved;
+  try { await api('login'); show('viewUpload'); restoreContact(); }
+  catch (_) { password = null; store.del('rgia_k'); }
+})();
+renderList();
+</script>
+</body>
+</html>
