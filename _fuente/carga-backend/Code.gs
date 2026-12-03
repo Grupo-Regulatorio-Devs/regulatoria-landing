@@ -28,6 +28,22 @@ var ASOCIACIONES = {
     nombre: 'Asinagri',
     carpeta: ['Asinagri', 'Etiquetas READER'],
     empresas: {
+      agrinova: { nombre: 'AGRINOVA, C.A.', clave: '51c8efbace08f701:7ddb90f76de0807b9b59109810fb9c2a04f471953e58bf98b341738c323ad75b' },
+      agrocasa: { nombre: 'AGROCASA C.A.', clave: 'cdd2d8ff960d9b77:79f6d3d6bddf10010a56d2d5d8ad7152cf60cdfaf630052be985f020bf0e45a9' },
+      agrofortuna: { nombre: 'AGROFORTUNA C.A', clave: '719873da45f60a80:a71f5637421639f89a432650c6bb6678ec7368376948f34e7e6eb383016158b2' },
+      bayer: { nombre: 'BAYER, S.A.', clave: '9a3d6d0a6840f82d:15b8fa22a6cb4d8d4ba15cc24d30274d866a995588b555e3d9fa468cdc6dca2a' },
+      cathequim: { nombre: 'CATHEQUIM C.A', clave: '146c3709e74e120b:fb441c1f6297d7c33e9042e79584b1bb4dafd0ad0eb3eb66684263a5dd0fa61c' },
+      casagri_de_lara: { nombre: 'CASAGRI DE LARA, C.A.', clave: '1ccfd00ad7239240:0dc6463fc1dc89112bd3cec731ca3e2f3b91d653bfa0fde9a99ecd3187617fc1' },
+      cultivar: { nombre: 'CULTIVAR, C.A.', clave: 'de5971359f29d7e8:d18ae770a96fc655a98f823234d4d34b99d5507d7f8cf6ef2e23098943cba78e' },
+      distribuidora_magna: { nombre: 'DISTRIBUIDORA MAGNA, C.A.', clave: '3457a09492ff8bb5:9dc5098fb8631cc2a4dcd8671fc04398437abd37319df1fa3ad60a3006e74bfb' },
+      industria_quimica_de_portuguesa: { nombre: 'INDUSTRIA QUIMICA DE PORTUGUESA, S.A. (INQUIPORT,S.A.)', clave: 'a1ee32c9f71c9e36:f96e3562c66b855996525973698351d830488c8deec10c20919f06df0dbd2893' },
+      las_plumas_y_asociados: { nombre: 'LAS PLUMAS Y ASOCIADOS C.A.', clave: '1e7cbab307e2870b:e68dcb4a166e966cb5bc9e6dae07ace9e923997b26eed9b93c8a2859659879ec' },
+      prodecor: { nombre: 'PRODECOR C.A', clave: '42526c851d4e4358:920a43def00c6121f0f089c064d0be6e90a47ff325aa33dea18d233666c4a0fb' },
+      representaciones_brimport_seed: { nombre: 'REPRESENTACIONES BRIMPORT SEED, C.A.', clave: 'db6a4d29a03042b8:abe7d3031ffd835c4895558ca6aaf816bded5e36a636a3a56d81b88cf3c6cdda' },
+      reveex_agricola: { nombre: 'REVEEX AGRICOLA, C.A.', clave: '4ba6c0c922c45e77:cd1ca3cd3fde64d5eb7791591eae9b9682fdad1f9e542b19d7a9d51390ba184f' },
+      semillas_valera: { nombre: 'SEMILLAS VALERA, C.A.', clave: '799742f79a59cb47:dd32f8fec6186066c2c2421a7101b286b1a9bd8016db35ac93dabe96d3420d91' },
+      syngenta_crop_protection: { nombre: 'SYNGENTA CROP PROTECTION, S.A.', clave: '012c4b3d58e52458:2e8e97fdc66bb69910d87e0dae4aea5345c54cca9c7fa1ecbacb79232489a621' },
+      // Empresa de prueba de Regulator.IA (no es adherida): borrar cuando no se necesite.
       acme: { nombre: 'ACME', clave: 'd16157df42f68377:5254f02d22bb5adde40e79e958bec5fc1cd14b5b374f0ac8949cbfc63ddb54a7' }
     }
   }
