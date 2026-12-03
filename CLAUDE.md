@@ -92,10 +92,12 @@ When you add new text to `saas.html`:
   put them under `/icons/`: Apache reserves it as its own alias, so files there
   return 404 even when uploaded correctly (verified in production).
 - `asinagri/carga/` — client document upload portal (noindex, not linked). The
-  first URL segment is the company key. Its backend is a Google Apps Script web
-  app whose code lives in `_fuente/carga-backend/` (not published; deployed by
-  hand from script.google.com, see its README). The script checks each
-  company's password and stores the PDFs in the deploying account's Drive. The
+  first URL segment is the association key (Asinagri); each member company logs
+  in with its own password. Its backend is a Google Apps Script web app whose
+  code lives in `_fuente/carga-backend/` (not published; deployed by hand from
+  script.google.com, see its README). The script identifies the member by its
+  password and stores the PDFs in the deploying account's Drive under
+  `Asinagri / Etiquetas READER / <member>/`. The
   page's `CONFIG.endpoint` holds the script's `/exec` URL; empty = demo mode.
 - `blog/` — SEO articles (not linked from the landing nav).
 - `llms.txt`, `robots.txt`, `sitemap.xml`, `favicon.*`, `apple-touch-icon.png`,

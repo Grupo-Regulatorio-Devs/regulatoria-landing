@@ -1,37 +1,41 @@
 /**
- * Backend of the client upload portal (/<empresa>/carga/ on the landing).
+ * Backend of the client upload portal (/<asociacion>/carga/ on the landing).
  *
  * A Google Apps Script web app that runs as the Google account that deploys it
- * and stores every upload in that account's Drive:
+ * and stores every upload in that account's Drive. Each association (the URL
+ * segment, e.g. asinagri) has member companies; each member logs in with its
+ * own password and gets its own folder:
  *
- *   My Drive / Portal de carga clientes / <company name> / <files>
+ *   My Drive / Asinagri / Etiquetas READER / ACME / <files + receipts>
  *
  * Folders are created on first use. The page sends each PDF in 8 MB chunks; this
  * script relays them to a Drive resumable upload, so files of up to 300 MB work.
  *
  * Deploy (once): see README.md next to this file.
- * Add a company: run generarClave() in the editor, add the entry to EMPRESAS,
- * then Deploy → Manage deployments → edit → Version: New version.
+ * Add a member company: run generarClave() in the editor, add the entry under
+ * `empresas`, then Deploy → Manage deployments → edit → Version: New version.
  */
 
-/* ── Companies ────────────────────────────────────────────────
+/* ── Associations and their member companies ──────────────────
    Key = first URL segment of the page (/asinagri/carga/ → 'asinagri').
-   nombre:  folder name in Drive and name shown to the client.
-   clave:   'salt:sha256(salt + password)' — produced by generarClave().
-   carpeta: optional Drive folder ID; empty = create/use "<nombre>" inside
-            ROOT_FOLDER. */
-var EMPRESAS = {
+   carpeta:  folder path from My Drive root; each member gets a subfolder.
+   empresas: member companies. The key is internal (lowercase, no spaces).
+     nombre: folder name in Drive and name shown to the member after login.
+     clave:  'salt:sha256(salt + password)' — produced by generarClave().
+             Every member has its own password; the password says who it is. */
+var ASOCIACIONES = {
   asinagri: {
     nombre: 'Asinagri',
-    clave: 'c4813ed6fa6c4b39:63e5ffa9e2fa1d8003330d3ca03239f44dba6bbae34799ab78c02b60678d20c4',
-    carpeta: ''
+    carpeta: ['Asinagri', 'Etiquetas READER'],
+    empresas: {
+      acme: { nombre: 'ACME', clave: 'd16157df42f68377:5254f02d22bb5adde40e79e958bec5fc1cd14b5b374f0ac8949cbfc63ddb54a7' }
+    }
   }
 };
 
-var ROOT_FOLDER = 'Portal de carga clientes';
 var MAX_BYTES = 300 * 1024 * 1024;
-var FAILS_MAX = 20;            // failed logins per company…
-var FAILS_WINDOW_S = 10 * 60;  // …within this window lock that company's portal
+var FAILS_MAX = 30;            // failed logins per association…
+var FAILS_WINDOW_S = 10 * 60;  // …within this window lock its portal
 
 /* ── Entry point ─────────────────────────────────────────────── */
 function doPost(e) {
@@ -51,16 +55,19 @@ function doGet() {
 
 function handle_(req) {
   var cache = CacheService.getScriptCache();
-  var key = String(req.empresa || '');
-  var empresa = Object.prototype.hasOwnProperty.call(EMPRESAS, key) ? EMPRESAS[key] : null;
-  var failsKey = 'fails:' + key;
+  var asocKey = String(req.empresa || '');
+  var asoc = Object.prototype.hasOwnProperty.call(ASOCIACIONES, asocKey) ? ASOCIACIONES[asocKey] : null;
+  var failsKey = 'fails:' + asocKey;
   var fails = Number(cache.get(failsKey) || 0);
   if (fails >= FAILS_MAX) return { ok: false, error: 'locked' };
 
-  if (!empresa || !checkClave_(String(req.password || ''), empresa.clave)) {
-    if (empresa) cache.put(failsKey, String(fails + 1), FAILS_WINDOW_S);
+  var key = asoc ? memberFor_(asoc, String(req.password || '')) : null;
+  if (!key) {
+    if (asoc) cache.put(failsKey, String(fails + 1), FAILS_WINDOW_S);
     return { ok: false, error: 'auth' };
   }
+  var empresa = asoc.empresas[key];
+  var owner = asocKey + '/' + key;
 
   switch (req.action) {
     case 'login':
@@ -72,16 +79,16 @@ function handle_(req) {
       if (!/\.pdf$/i.test(name)) return { ok: false, error: 'not_pdf' };
       if (!(size > 0 && size <= MAX_BYTES && Math.floor(size) === size)) return { ok: false, error: 'too_large' };
       var sender = clean_(req.sender, 80) || 'Sin nombre';
-      var session = openResumable_(folderId_(key, empresa), stamp_() + ' · ' + sender + ' · ' + name, size,
+      var session = openResumable_(folderId_(asoc, empresa), stamp_() + ' · ' + sender + ' · ' + name, size,
         ['Enviado por ' + sender + ' (' + empresa.nombre + ')', clean_(req.note, 600)].filter(String).join('\n'));
       var uploadId = Utilities.getUuid();
-      cache.put('up:' + uploadId, JSON.stringify({ url: session, size: size, empresa: key }), 21600);
+      cache.put('up:' + uploadId, JSON.stringify({ url: session, size: size, owner: owner }), 21600);
       return { ok: true, uploadId: uploadId };
     }
 
     case 'chunk': {
       var up = JSON.parse(cache.get('up:' + req.uploadId) || 'null');
-      if (!up || up.empresa !== key) return { ok: false, error: 'expired' };
+      if (!up || up.owner !== owner) return { ok: false, error: 'expired' };
       var bytes = Utilities.base64Decode(String(req.data || ''));
       var offset = Number(req.offset);
       if (offset === 0 && !isPdf_(bytes)) return { ok: false, error: 'not_pdf' };
@@ -106,7 +113,7 @@ function handle_(req) {
       var text = [
         'Comprobante ' + ref,
         'Fecha: ' + stamp_() + ' (hora de Chile)',
-        'Empresa: ' + empresa.nombre,
+        'Empresa: ' + empresa.nombre + ' (' + asoc.nombre + ')',
         'Enviado por: ' + (clean_(req.sender, 80) || 'Sin nombre'),
         'Comentario: ' + (clean_(req.note, 600) || '(sin comentario)'),
         '',
@@ -114,7 +121,7 @@ function handle_(req) {
       ].concat(files.map(function (f) {
         return '- ' + clean_(f && f.name, 180) + ' (' + (Number(f && f.size) || 0) + ' bytes)';
       })).join('\n');
-      DriveApp.getFolderById(folderId_(key, empresa)).createFile(stamp_() + ' · ' + ref + ' · comprobante.txt', text, 'text/plain');
+      DriveApp.getFolderById(folderId_(asoc, empresa)).createFile(stamp_() + ' · ' + ref + ' · comprobante.txt', text, 'text/plain');
       return { ok: true, ref: ref };
     }
   }
@@ -122,21 +129,34 @@ function handle_(req) {
 }
 
 /* ── Drive ───────────────────────────────────────────────────── */
-function folderId_(key, empresa) {
-  if (empresa.carpeta) return empresa.carpeta;
+function memberFor_(asoc, password) {
+  if (!password) return null;
+  var keys = Object.keys(asoc.empresas);
+  for (var i = 0; i < keys.length; i++) {
+    if (checkClave_(password, asoc.empresas[keys[i]].clave)) return keys[i];
+  }
+  return null;
+}
+
+/** ID of <asoc.carpeta…>/<member name>, creating missing folders. Cached by path. */
+function folderId_(asoc, empresa) {
+  var path = asoc.carpeta.concat([empresa.nombre]);
+  var propKey = 'folder:' + path.join('/');
   var props = PropertiesService.getScriptProperties();
-  var saved = props.getProperty('folder:' + key);
-  if (saved) return saved;
+  var saved = props.getProperty(propKey);
+  if (saved && folderAlive_(saved)) return saved;
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    saved = props.getProperty('folder:' + key);
-    if (saved) return saved;
-    var root = child_(DriveApp.getRootFolder(), ROOT_FOLDER);
-    var id = child_(root, empresa.nombre).getId();
-    props.setProperty('folder:' + key, id);
-    return id;
+    var folder = DriveApp.getRootFolder();
+    for (var i = 0; i < path.length; i++) folder = child_(folder, path[i]);
+    props.setProperty(propKey, folder.getId());
+    return folder.getId();
   } finally { lock.releaseLock(); }
+}
+
+function folderAlive_(id) {
+  try { return !DriveApp.getFolderById(id).isTrashed(); } catch (e) { return false; }
 }
 
 function child_(parent, name) {
@@ -205,13 +225,17 @@ function generarClave() {
   pw = pw.match(/.{5}/g).join('-');
   var salt = Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   console.log('Clave (entregar al cliente): ' + pw);
-  console.log('clave para EMPRESAS:        ' + salt + ':' + sha256Hex_(salt + pw));
+  console.log('clave para el código:       ' + salt + ':' + sha256Hex_(salt + pw));
 }
 
 /** Grants the Drive permissions and creates the company folders. Run once after pasting. */
 function autorizar() {
-  Object.keys(EMPRESAS).forEach(function (k) {
-    console.log(EMPRESAS[k].nombre + ' → https://drive.google.com/drive/folders/' + folderId_(k, EMPRESAS[k]));
+  Object.keys(ASOCIACIONES).forEach(function (a) {
+    var asoc = ASOCIACIONES[a];
+    Object.keys(asoc.empresas).forEach(function (k) {
+      console.log(asoc.carpeta.concat([asoc.empresas[k].nombre]).join(' / ') +
+        ' → https://drive.google.com/drive/folders/' + folderId_(asoc, asoc.empresas[k]));
+    });
   });
   UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/about?fields=user', {
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }

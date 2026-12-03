@@ -1,10 +1,15 @@
 # Backend del portal de carga (Google Apps Script)
 
-La página `/<empresa>/carga/` (p. ej. `asinagri/carga/index.html`) es estática
-y se publica con el resto del sitio. Este script es su backend: valida la clave
-de cada empresa y guarda los PDF en el Drive de la cuenta que lo despliega, en
-`Mi unidad / Portal de carga clientes / <Empresa>/`. No usa Google Cloud ni
-cuentas de servicio. Está en `_fuente/`, así que no se publica en el sitio.
+La página `/<asociación>/carga/` (p. ej. `asinagri/carga/index.html`) es
+estática y se publica con el resto del sitio. Este script es su backend. Cada
+empresa adherida a la asociación entra con su propia clave (la clave dice qué
+empresa es) y sus archivos quedan en su carpeta, en el Drive de la cuenta que
+despliega el script:
+
+    Mi unidad / Asinagri / Etiquetas READER / <Empresa adherida> / PDF + comprobantes
+
+Las carpetas se crean solas. No usa Google Cloud ni cuentas de servicio. Está en
+`_fuente/`, así que no se publica en el sitio.
 
 ## Desplegar (una vez)
 
@@ -27,11 +32,15 @@ Pega el nuevo `Code.gs` y luego **Implementar → Gestionar implementaciones →
 editar (lápiz) → Versión: Nueva versión → Implementar**. Así la URL `/exec` no
 cambia. ("Nueva implementación" crearía otra URL.)
 
-## Agregar una empresa
+## Agregar una empresa adherida
 
-1. En el editor, ejecuta `generarClave` y copia del registro la clave (para el
-   cliente) y el valor `clave` (para el código).
-2. Agrega la entrada en `EMPRESAS` de `Code.gs` y vuelve a implementar como se
-   indica arriba.
-3. Copia `asinagri/carga/` a `<empresa>/carga/` en el repo (la clave de la URL
-   debe ser igual a la clave en `EMPRESAS`). Commit y push.
+1. En el editor, ejecuta `generarClave` y copia del registro la clave (para la
+   empresa) y el valor `clave` (para el código).
+2. Agrégala en `ASOCIACIONES.asinagri.empresas` de `Code.gs`, p. ej.
+   `acme: { nombre: 'ACME', clave: '…' }`, y vuelve a implementar como se indica
+   arriba. La página no cambia.
+
+## Agregar otra asociación
+
+Agrega una entrada en `ASOCIACIONES` (con su `carpeta` y sus `empresas`) y copia
+`asinagri/carga/` a `<asociación>/carga/` en el repo. Commit y push.
