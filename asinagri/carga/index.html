@@ -206,7 +206,7 @@ footer .trust svg{color:var(--moss)}
           </div>
           <div class="field">
             <label for="company">Empresa</label>
-            <input class="input" id="company" type="text" autocomplete="organization" maxlength="80" required>
+            <input class="input" id="company" type="text" readonly tabindex="-1">
           </div>
         </div>
         <div class="field">
@@ -265,9 +265,13 @@ footer .trust svg{color:var(--moss)}
    CONFIGURACIÓN — lo único que hay que editar
    endpoint: URL de la aplicación web de Apps Script (termina en /exec).
              Si se deja vacío, el portal funciona en modo demostración.
+             Código del backend: _fuente/carga-backend/Code.gs
+   empresa:  sale de la URL (/asinagri/carga/ → "asinagri"); su clave y su
+             carpeta de Drive viven en el backend.
    ════════════════════════════════════════════════════════════════ */
 const CONFIG = {
-  endpoint: '',
+  endpoint: 'https://script.google.com/macros/s/AKfycbzfzYQNlAhyVD6QKz6mpyvKCkulzGCC6A3zea9fiFU5ry4fNl6DU4HHISSycEIu6fDOSA/exec',
+  empresa: location.pathname.split('/').filter(Boolean)[0] || '',
   title: 'Carga de etiquetas',
   maxFileMB: 300,
   chunkBytes: 8 * 1024 * 1024   // múltiplo de 256 KB (requisito de la carga reanudable)
@@ -296,7 +300,7 @@ async function api(action, payload = {}) {
     method: 'POST',
     // text/plain evita el preflight CORS; el servidor lo interpreta como JSON
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, password, ...payload })
+    body: JSON.stringify({ action, empresa: CONFIG.empresa, password, ...payload })
   });
   if (!res.ok) throw new Error('network');
   const data = await res.json();
@@ -306,7 +310,7 @@ async function api(action, payload = {}) {
 async function demoApi(action, p) {
   await new Promise(r => setTimeout(r, action === 'chunk' ? 350 : 600));
   if (password !== 'demo') { const e = new Error('auth'); e.code = 'auth'; throw e; }
-  if (action === 'login')  return { ok: true };
+  if (action === 'login')  return { ok: true, nombre: 'Empresa de prueba' };
   if (action === 'start')  return { ok: true, uploadId: 'demo-' + Math.random().toString(36).slice(2) };
   if (action === 'chunk')  return { ok: true, done: p.offset + p.length >= p.size };
   if (action === 'finish') return { ok: true, ref: 'RG-' + Date.now().toString(36).toUpperCase() };
@@ -342,8 +346,8 @@ $('loginForm').onsubmit = async e => {
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span><span>Verificando…</span>';
   password = pw;
   try {
-    await api('login');
-    store.set('rgia_k', pw);
+    const { nombre } = await api('login');
+    store.set('rgia_k', pw); store.set('rgia_c', nombre || '');
     show('viewUpload');
     restoreContact();
   } catch (err) {
@@ -426,7 +430,7 @@ function updateItem(it) {
 /* ── Envío ───────────────────────────────────────── */
 function restoreContact(){
   $('sender').value = store.get('rgia_n') || $('sender').value;
-  $('company').value = store.get('rgia_c') || $('company').value;
+  $('company').value = store.get('rgia_c') || '';
 }
 function readChunkB64(blob) {
   return new Promise((resolve, reject) => {
@@ -466,11 +470,10 @@ async function uploadOne(it, meta) {
 $('uploadForm').onsubmit = async e => {
   e.preventDefault();
   hideMsg($('upMsg'));
-  const sender = $('sender').value.trim(), company = $('company').value.trim(), note = $('note').value.trim();
-  let bad = false;
-  [['sender', sender], ['company', company]].forEach(([id, v]) => { $(id).classList.toggle('err', !v); if (!v) bad = true; });
-  if (bad) { showMsg($('upMsg'), 'Completa tu nombre y empresa para identificar el envío.'); return; }
-  store.set('rgia_n', sender); store.set('rgia_c', company);
+  const sender = $('sender').value.trim(), note = $('note').value.trim();
+  $('sender').classList.toggle('err', !sender);
+  if (!sender) { showMsg($('upMsg'), 'Completa tu nombre para identificar el envío.'); return; }
+  store.set('rgia_n', sender);
 
   const queue = items.filter(i => i.status === 'ready' || i.status === 'error');
   if (!queue.length) return;
@@ -478,7 +481,7 @@ $('uploadForm').onsubmit = async e => {
   $('sendBtn').innerHTML = '<span class="spinner"></span><span>Enviando…</span>';
   window.onbeforeunload = () => true;
 
-  const meta = { sender, company, note };
+  const meta = { sender, note };
   for (const it of queue) {
     try { await uploadOne(it, meta); }
     catch (err) {
@@ -497,7 +500,7 @@ $('uploadForm').onsubmit = async e => {
 
   if (done.length) {
     let ref = '';
-    try { ref = (await api('finish', { sender, company, note, files: done.map(d => ({ name: d.file.name, size: d.file.size })) })).ref || ''; } catch (_) {}
+    try { ref = (await api('finish', { sender, note, files: done.map(d => ({ name: d.file.name, size: d.file.size })) })).ref || ''; } catch (_) {}
     if (!failed.length) return showDone(done, ref);
   }
   if (failed.length) showMsg($('upMsg'), `${failed.length} archivo${failed.length === 1 ? '' : 's'} no se pudo${failed.length === 1 ? '' : 'ieron'} enviar. Puedes reintentarlo con el botón «Enviar documentos».`);
@@ -517,7 +520,7 @@ $('moreBtn').onclick = () => { items = []; $('note').value = ''; renderList(); s
   const saved = store.get('rgia_k');
   if (!saved) return;
   password = saved;
-  try { await api('login'); show('viewUpload'); restoreContact(); }
+  try { const { nombre } = await api('login'); store.set('rgia_c', nombre || ''); show('viewUpload'); restoreContact(); }
   catch (_) { password = null; store.del('rgia_k'); }
 })();
 renderList();
