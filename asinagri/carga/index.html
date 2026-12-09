@@ -196,7 +196,7 @@ footer .trust svg{color:var(--moss)}
         </div>
         <button class="logout" id="logoutBtn" type="button">Salir</button>
       </div>
-      <p class="lead" id="upLead">Sube las etiquetas en formato PDF. Nuestro equipo regulatorio las recibirá de inmediato para su revisión.</p>
+      <p class="lead" id="upLead">Sube las etiquetas y cualquier documento relacionado (PDF, imágenes, Word, Excel, ZIP u otro formato). Nuestro equipo regulatorio las recibirá de inmediato para su revisión.</p>
 
       <form id="uploadForm" novalidate>
         <div class="grid2">
@@ -214,15 +214,15 @@ footer .trust svg{color:var(--moss)}
           <textarea class="input" id="note" maxlength="600" placeholder="Ej.: productos, número de registro o instrucciones para la revisión"></textarea>
         </div>
 
-        <p class="section-title">Archivos PDF</p>
-        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos PDF">
+        <p class="section-title">Archivos</p>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Seleccionar archivos">
           <div class="d-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           </div>
           <strong>Arrastra tus archivos aquí</strong>
           <span>o <span class="linkish" style="display:inline;margin:0;font-size:inherit">selecciónalos desde tu equipo</span></span>
-          <span id="limitTxt">Solo PDF · hasta 300 MB por archivo</span>
-          <input type="file" id="fileInput" accept="application/pdf,.pdf" multiple class="sr-only" tabindex="-1">
+          <span id="limitTxt">Cualquier formato · hasta 300 MB por archivo</span>
+          <input type="file" id="fileInput" multiple class="sr-only" tabindex="-1">
         </div>
 
         <ul class="files" id="fileList"></ul>
@@ -290,7 +290,7 @@ let busy = false;
 
 $('yr').textContent = new Date().getFullYear();
 $('upTitle').textContent = CONFIG.title;
-$('limitTxt').textContent = `Solo PDF · hasta ${CONFIG.maxFileMB} MB por archivo`;
+$('limitTxt').textContent = `Cualquier formato · hasta ${CONFIG.maxFileMB} MB por archivo`;
 if (DEMO) $('demoBanner').classList.add('show');
 
 /* ── API ─────────────────────────────────────────── */
@@ -320,7 +320,6 @@ function errorText(code) {
   return ({
     auth: 'La clave de acceso no es válida. Revísala e inténtalo de nuevo.',
     locked: 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentar.',
-    not_pdf: 'El archivo no es un PDF válido.',
     too_large: `El archivo supera el máximo de ${CONFIG.maxFileMB} MB.`,
     expired: 'La sesión de carga expiró. Vuelve a enviar el archivo.',
     network: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.'
@@ -377,8 +376,6 @@ function addFiles(list) {
   hideMsg($('upMsg'));
   const rejected = [];
   for (const f of list) {
-    const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
-    if (!isPdf) { rejected.push(`${f.name} (no es PDF)`); continue; }
     if (f.size > CONFIG.maxFileMB * 1024 * 1024) { rejected.push(`${f.name} (supera ${CONFIG.maxFileMB} MB)`); continue; }
     if (f.size === 0) { rejected.push(`${f.name} (está vacío)`); continue; }
     if (items.some(it => it.file.name === f.name && it.file.size === f.size && it.status !== 'done')) continue;
@@ -388,6 +385,7 @@ function addFiles(list) {
   renderList();
 }
 
+function extOf(n){ const m = /\.([a-z0-9]{1,5})$/i.exec(n); return m ? m[1].toUpperCase() : 'ARCH'; }
 function fmtSize(b){ return b < 1024*1024 ? (b/1024).toFixed(0) + ' KB' : (b/1024/1024).toFixed(1).replace('.', ',') + ' MB'; }
 function esc(s){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -401,7 +399,7 @@ function renderList() {
     if (it.status === 'error') { meta = esc(it.error || 'Error'); metaCls = ' err'; act = `<button type="button" class="x" data-rm="${it.id}" aria-label="Quitar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`; }
     const showBar = it.status === 'uploading' || it.status === 'done';
     return `<li class="file" data-id="${it.id}">
-      <div class="f-ico">PDF</div>
+      <div class="f-ico">${esc(extOf(it.file.name))}</div>
       <div class="f-main">
         <div class="f-name" title="${esc(it.file.name)}">${esc(it.file.name)}</div>
         <div class="f-meta${metaCls}">${meta}</div>
@@ -453,7 +451,7 @@ async function uploadOne(it, meta) {
   it.status = 'uploading'; it.progress = 0; it.error = null; renderList();
   const f = it.file;
   const { uploadId } = await withRetry(() => api('start', {
-    name: f.name, size: f.size, ...meta
+    name: f.name, size: f.size, type: f.type, ...meta
   }));
   let offset = 0;
   while (offset < f.size) {

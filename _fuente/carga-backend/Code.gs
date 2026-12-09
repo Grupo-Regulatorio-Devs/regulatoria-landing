@@ -8,8 +8,9 @@
  *
  *   My Drive / Asinagri / Etiquetas READER / ACME / <files + receipts>
  *
- * Folders are created on first use. The page sends each PDF in 8 MB chunks; this
- * script relays them to a Drive resumable upload, so files of up to 300 MB work.
+ * Folders are created on first use. Any file type is accepted. The page sends
+ * each file in 8 MB chunks; this script relays them to a Drive resumable upload,
+ * so files of up to 300 MB work.
  *
  * Deploy (once): see README.md next to this file.
  * Add a member company: run generarClave() in the editor, add the entry under
@@ -92,13 +93,14 @@ function handle_(req) {
     case 'start': {
       var name = clean_(req.name, 180);
       var size = Number(req.size);
-      if (!/\.pdf$/i.test(name)) return { ok: false, error: 'not_pdf' };
+      if (!name) return { ok: false, error: 'server' };
+      var mime = mime_(req.type);
       if (!(size > 0 && size <= MAX_BYTES && Math.floor(size) === size)) return { ok: false, error: 'too_large' };
       var sender = clean_(req.sender, 80) || 'Sin nombre';
       var session = openResumable_(folderId_(asoc, empresa), stamp_() + ' · ' + sender + ' · ' + name, size,
-        ['Enviado por ' + sender + ' (' + empresa.nombre + ')', clean_(req.note, 600)].filter(String).join('\n'));
+        ['Enviado por ' + sender + ' (' + empresa.nombre + ')', clean_(req.note, 600)].filter(String).join('\n'), mime);
       var uploadId = Utilities.getUuid();
-      cache.put('up:' + uploadId, JSON.stringify({ url: session, size: size, owner: owner }), 21600);
+      cache.put('up:' + uploadId, JSON.stringify({ url: session, size: size, owner: owner, mime: mime }), 21600);
       return { ok: true, uploadId: uploadId };
     }
 
@@ -107,10 +109,9 @@ function handle_(req) {
       if (!up || up.owner !== owner) return { ok: false, error: 'expired' };
       var bytes = Utilities.base64Decode(String(req.data || ''));
       var offset = Number(req.offset);
-      if (offset === 0 && !isPdf_(bytes)) return { ok: false, error: 'not_pdf' };
       var res = UrlFetchApp.fetch(up.url, {
         method: 'put',
-        contentType: 'application/pdf',
+        contentType: up.mime || 'application/octet-stream',
         payload: bytes,
         headers: { 'Content-Range': 'bytes ' + offset + '-' + (offset + bytes.length - 1) + '/' + up.size },
         muteHttpExceptions: true,
@@ -180,16 +181,16 @@ function child_(parent, name) {
   return it.hasNext() ? it.next() : parent.createFolder(name);
 }
 
-function openResumable_(folderId, name, size, description) {
+function openResumable_(folderId, name, size, description, mime) {
   var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true', {
     method: 'post',
     contentType: 'application/json; charset=UTF-8',
     headers: {
       Authorization: 'Bearer ' + ScriptApp.getOAuthToken(),
-      'X-Upload-Content-Type': 'application/pdf',
+      'X-Upload-Content-Type': mime,
       'X-Upload-Content-Length': String(size)
     },
-    payload: JSON.stringify({ name: name, parents: [folderId], mimeType: 'application/pdf', description: description }),
+    payload: JSON.stringify({ name: name, parents: [folderId], description: description }),
     muteHttpExceptions: true
   });
   var h = res.getAllHeaders();
@@ -213,8 +214,11 @@ function stamp_() {
   return Utilities.formatDate(new Date(), 'America/Santiago', 'yyyy-MM-dd HHmm');
 }
 
-function isPdf_(bytes) {
-  return bytes.length >= 4 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46; // %PDF
+/** MIME type reported by the browser, or a generic one. Google-native types are refused
+ *  so Drive stores the bytes as-is instead of trying to convert them. */
+function mime_(type) {
+  var t = String(type || '').toLowerCase().slice(0, 120);
+  return /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/.test(t) && t.indexOf('vnd.google-apps') < 0 ? t : 'application/octet-stream';
 }
 
 function sha256Hex_(s) {

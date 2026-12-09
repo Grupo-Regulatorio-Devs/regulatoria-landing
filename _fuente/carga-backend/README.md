@@ -6,7 +6,7 @@ empresa adherida a la asociación entra con su propia clave (la clave dice qué
 empresa es) y sus archivos quedan en su carpeta, en el Drive de la cuenta que
 despliega el script:
 
-    Mi unidad / Asinagri / Etiquetas READER / <Empresa adherida> / PDF + comprobantes
+    Mi unidad / Asinagri / Etiquetas READER / <Empresa adherida> / archivos + comprobantes
 
 Las carpetas se crean solas. No usa Google Cloud ni cuentas de servicio. Está en
 `_fuente/`, así que no se publica en el sitio.
