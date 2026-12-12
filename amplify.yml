@@ -9,13 +9,14 @@
 #   contacto.php      Amplify no ejecuta PHP; servido estatico expondria su
 #                     codigo. Se conserva en el repo para un host con PHP.
 #   CLAUDE.md         documentacion interna
+#   .github/          CI del repositorio, no es parte del sitio
 version: 1
 frontend:
   phases:
     build:
       commands:
         - mkdir -p dist
-        - tar -cf - --exclude=./dist --exclude=./.git --exclude=./_fuente --exclude=./docs --exclude=./contacto.php --exclude=./CLAUDE.md --exclude=./amplify.yml --exclude=./.gitignore . | tar -xf - -C dist
+        - tar -cf - --exclude=./dist --exclude=./.git --exclude=./.github --exclude=./_fuente --exclude=./docs --exclude=./contacto.php --exclude=./CLAUDE.md --exclude=./amplify.yml --exclude=./.gitignore . | tar -xf - -C dist
         - echo "Artefacto:" && find dist -type f | sort
   artifacts:
     baseDirectory: dist
