@@ -93,7 +93,7 @@ T = {
 "Garantías": ("Assurance", "Garantias"),
 "Agendar demo": ("Book a demo", "Agendar demo"),
 "Cobertura": ("Coverage", "Cobertura"),
-"Reconocimientos": ("Recognitions", "Reconhecimentos"),
+"Reconocimientos y programas": ("Recognitions and programs", "Reconhecimentos e programas"),
 "F6S: #27 Top Company en AI (Artificial Intelligence), noviembre 2026": ("F6S: #27 Top Company in AI (Artificial Intelligence), November 2026", "F6S: #27 Top Company em AI (Artificial Intelligence), novembro de 2026"),
 "Miembro del programa NVIDIA Inception": ("Member of the NVIDIA Inception program", "Membro do programa NVIDIA Inception"),
 "Videos": ("Videos", "Vídeos"),
