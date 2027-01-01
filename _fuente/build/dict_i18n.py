@@ -394,9 +394,9 @@ T = {
  "Every action is logged: who accessed it, what they changed and when. The log is immutable, follows GLP/OECD (GxP) traceability principles and can be exported for regulatory audits or authority inspections.",
  "Cada ação fica registrada: quem acessou, o que alterou e quando. O log é imutável, segue os princípios de rastreabilidade GLP/OECD (GxP) e pode ser exportado para auditorias regulatórias ou inspeções das autoridades."),
 "Autenticación multifactor (MFA)": ("Multi-factor authentication (MFA)", "Autenticação multifator (MFA)"),
-"Acceso seguro con autenticación en dos pasos obligatoria para todos los usuarios. Compatible con TOTP (Google Authenticator, Authy) y llaves de seguridad FIDO2.": (
- "Secure access with mandatory two-step authentication for all users. Compatible with TOTP (Google Authenticator, Authy) and FIDO2 security keys.",
- "Acesso seguro com autenticação em duas etapas obrigatória para todos os usuários. Compatível com TOTP (Google Authenticator, Authy) e chaves de segurança FIDO2."),
+"Acceso seguro con verificación en dos pasos obligatoria para todos los usuarios, con un código que llega a tu correo.": (
+ "Secure access with mandatory two-step verification for all users, using a code sent to your email.",
+ "Acesso seguro com verificação em duas etapas obrigatória para todos os usuários, com um código enviado ao seu e-mail."),
 "Alta disponibilidad y respaldo": ("High availability and backups", "Alta disponibilidade e backup"),
 "Alojada en AWS en varias zonas de disponibilidad (Multi-AZ), con réplicas regionales y respaldos automáticos. Disponibilidad del 99,9% garantizada por SLA.": (
  "Hosted on AWS across multiple availability zones (Multi-AZ), with regional replicas and automatic backups. 99.9% availability guaranteed by SLA.",
